@@ -82,6 +82,7 @@ function initialize() {
   configurarCampoData("issueDate");
   configurarCampoData("dueDate");
   configurarCampoData("paymentDate");
+  configurarCampoMoeda("documentValue");
 }
 
 function bindStaticEvents() {
@@ -398,7 +399,12 @@ async function saveDocument(event) {
   const selectedCompany = state.companies.find((item) => item.id === $("companyId").value);
   const fileInput = $("documentFile");
   const file = fileInput?.files?.[0] || null;
-  const value = Number($("documentValue").value);
+  const value = Number(
+    $("documentValue").value
+      .replace(/[^\d,]/g, "")
+      .replace(".", "")
+      .replace(",", ".")
+  );
 
   if (!selectedCompany) return showToast("Selecione uma empresa válida.");
   if (!Number.isFinite(value) || value <= 0) return showToast("Informe um valor válido.");
@@ -1117,6 +1123,27 @@ function dataParaFirebase(valor) {
   const [dia, mes, ano] = partes;
 
   return `${ano}-${mes.padStart(2, "0")}-${dia.padStart(2, "0")}`;
+}
+
+function configurarCampoMoeda(id) {
+
+  const campo = document.getElementById(id);
+
+  if (!campo) return;
+
+  campo.addEventListener("input", () => {
+
+    let valor = campo.value.replace(/\D/g, "");
+
+    valor = (Number(valor) / 100).toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    });
+
+    campo.value = valor;
+
+  });
+
 }
 
 window.editDocument = editDocument;
