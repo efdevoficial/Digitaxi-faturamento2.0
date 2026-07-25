@@ -78,6 +78,10 @@ function initialize() {
       await signOut(auth);
     }
   });
+
+  configurarCampoData("issueDate");
+  configurarCampoData("dueDate");
+  configurarCampoData("paymentDate");
 }
 
 function bindStaticEvents() {
@@ -124,7 +128,7 @@ function bindStaticEvents() {
   $("exportOds")?.addEventListener("click", exportarOds);
   $("exportPdf")?.addEventListener("click", exportarPdf);
   $("printReport").addEventListener("click", () => { renderReport(); window.print(); });
-  ["reportStartDate","reportEndDate","reportCompany","reportType","reportStatus"]
+  ["reportStartDate", "reportEndDate", "reportCompany", "reportType", "reportStatus"]
     .forEach((id) => $(id).addEventListener("change", renderReport));
 
   $("historySearch").addEventListener("input", renderHistory);
@@ -286,7 +290,7 @@ function renderDashboard() {
 
   const upcoming = state.documents
     .filter((item) => item.status === "Pendente" && daysUntil(item.dueDate) >= 0 && daysUntil(item.dueDate) <= 7)
-    .sort((a,b) => a.dueDate.localeCompare(b.dueDate))
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     .slice(0, 6);
 
   $("upcomingList").innerHTML = upcoming.length
@@ -315,7 +319,7 @@ function drawChart(paid, pending, overdue) {
   canvas.width = width * ratio;
   canvas.height = height * ratio;
   context.scale(ratio, ratio);
-  context.clearRect(0,0,width,height);
+  context.clearRect(0, 0, width, height);
 
   const values = [paid, pending, overdue];
   const labels = ["Pago", "Pendente", "Vencido"];
@@ -329,25 +333,25 @@ function drawChart(paid, pending, overdue) {
   context.font = "11px Inter";
   context.textAlign = "center";
 
-  values.forEach((value,index) => {
+  values.forEach((value, index) => {
     const x = gap + index * (barWidth + gap);
     const barHeight = Math.max(4, (value / max) * chartHeight);
     context.fillStyle = colors[index];
     roundRect(context, x, bottom - barHeight, barWidth, barHeight, 9);
     context.fill();
     context.fillStyle = getComputedStyle(document.body).getPropertyValue("--text").trim();
-    context.fillText(labels[index], x + barWidth/2, bottom + 24);
+    context.fillText(labels[index], x + barWidth / 2, bottom + 24);
     context.fillStyle = getComputedStyle(document.body).getPropertyValue("--muted").trim();
-    context.fillText(moneyCompact(value), x + barWidth/2, Math.max(18, bottom - barHeight - 9));
+    context.fillText(moneyCompact(value), x + barWidth / 2, Math.max(18, bottom - barHeight - 9));
   });
 }
 
-function roundRect(ctx,x,y,w,h,r) {
-  const radius = Math.min(r,w/2,h/2);
+function roundRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
-  ctx.moveTo(x+radius,y); ctx.arcTo(x+w,y,x+w,y+h,radius);
-  ctx.arcTo(x+w,y+h,x,y+h,radius); ctx.arcTo(x,y+h,x,y,radius);
-  ctx.arcTo(x,y,x+w,y,radius); ctx.closePath();
+  ctx.moveTo(x + radius, y); ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius); ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius); ctx.closePath();
 }
 
 function renderDocuments() {
@@ -377,7 +381,7 @@ function renderDocuments() {
         <td>${item.attachmentUrl ? `<a class="attachment-link" href="${safeUrl(item.attachmentUrl)}" target="_blank" rel="noopener">Abrir</a>` : "-"}</td>
         <td>
           <div class="table-actions">
-            ${canWrite() && !["Pago","Cancelado"].includes(item.status) ? `<button class="mini-button" onclick="window.markPaid('${item.id}')">Pago</button>` : ""}
+            ${canWrite() && !["Pago", "Cancelado"].includes(item.status) ? `<button class="mini-button" onclick="window.markPaid('${item.id}')">Pago</button>` : ""}
             ${canWrite() ? `<button class="mini-button" onclick="window.editDocument('${item.id}')">Editar</button>` : ""}
             ${isAdmin() ? `<button class="mini-button delete" onclick="window.deleteDocument('${item.id}')">Excluir</button>` : ""}
           </div>
@@ -399,7 +403,7 @@ async function saveDocument(event) {
   if (!selectedCompany) return showToast("Selecione uma empresa válida.");
   if (!Number.isFinite(value) || value <= 0) return showToast("Informe um valor válido.");
   if (file && file.size > 10 * 1024 * 1024) return showToast("O anexo deve ter no máximo 10 MB.");
-  if (file && !["application/pdf","text/xml","application/xml"].includes(file.type) && !/\.(pdf|xml)$/i.test(file.name)) {
+  if (file && !["application/pdf", "text/xml", "application/xml"].includes(file.type) && !/\.(pdf|xml)$/i.test(file.name)) {
     return showToast("Envie somente arquivo PDF ou XML.");
   }
 
@@ -411,14 +415,14 @@ async function saveDocument(event) {
     let attachmentName = "";
 
     if (file) {
-  showToast(
-    "O envio de PDF/XML está desativado porque o Firebase Storage não está ativo."
-  );
+      showToast(
+        "O envio de PDF/XML está desativado porque o Firebase Storage não está ativo."
+      );
 
-  attachmentUrl = "";
-  attachmentPath = "";
-  attachmentName = "";
-}
+      attachmentUrl = "";
+      attachmentPath = "";
+      attachmentName = "";
+    }
 
     const manualStatus = $("documentStatus").value;
     const data = {
@@ -428,11 +432,13 @@ async function saveDocument(event) {
       type: $("documentType").value,
       period: $("documentPeriod").value.trim(),
       value,
-      issueDate: $("issueDate").value,
-      dueDate: $("dueDate").value,
+      issueDate: dataParaFirebase($("issueDate").value),
+      dueDate: dataParaFirebase($("dueDate").value),
       manualStatus,
       status: effectiveStatus(manualStatus, $("dueDate").value),
-      paymentDate: manualStatus === "Pago" ? ($("paymentDate").value || todayInput()) : "",
+      paymentDate: manualStatus === "Pago"
+        ? dataParaFirebase($("paymentDate").value || hojeBr())
+        : "",
       paymentMethod: manualStatus === "Pago" ? $("paymentMethod").value : "",
       notes: $("documentNotes").value.trim(),
       attachmentUrl,
@@ -527,7 +533,7 @@ function deleteDocument(id) {
     async () => {
       setLoading(true, "Excluindo documento...");
       try {
-                await deleteDoc(doc(db, "documentos", id));
+        await deleteDoc(doc(db, "documentos", id));
         await createLog("EXCLUIR", `Documento ${item.type} nº ${item.number} excluído`, id, item.companyName);
         showToast("Documento excluído.");
       } catch (error) {
@@ -580,7 +586,7 @@ function populateCompanySelects() {
   $("documentCompanyFilter").innerHTML = `<option value="">Todas as empresas</option>${options}`;
   $("reportCompany").innerHTML = `<option value="">Todas as empresas</option>${options}`;
 
-  Object.entries(values).forEach(([id,value]) => {
+  Object.entries(values).forEach(([id, value]) => {
     if ([...$(id).options].some((option) => option.value === value)) $(id).value = value;
   });
 }
@@ -679,7 +685,7 @@ async function toggleCompany(id) {
 }
 
 function renderDeadlines() {
-  const open = state.documents.filter((item) => ["Pendente","Vencido"].includes(item.status));
+  const open = state.documents.filter((item) => ["Pendente", "Vencido"].includes(item.status));
   const overdue = open.filter((item) => daysUntil(item.dueDate) < 0);
   const today = open.filter((item) => daysUntil(item.dueDate) === 0);
   const week = open.filter((item) => daysUntil(item.dueDate) > 0 && daysUntil(item.dueDate) <= 7);
@@ -691,7 +697,7 @@ function renderDeadlines() {
   $("deadlineMonthCount").textContent = month.length;
 
   $("deadlinesTable").innerHTML = open.length
-    ? [...open].sort((a,b) => a.dueDate.localeCompare(b.dueDate)).map((item) => `
+    ? [...open].sort((a, b) => a.dueDate.localeCompare(b.dueDate)).map((item) => `
       <tr>
         <td><strong>${safe(item.number)}</strong></td>
         <td>${safe(item.companyName)}</td>
@@ -752,23 +758,23 @@ function renderReport() {
     : emptyRow(11, "Nenhum documento corresponde aos filtros.");
 }
 
-function exportarExcel(){
- const docs=getReportDocuments();
- if(!docs.length){showToast("Nenhum documento corresponde aos filtros.");return;}
- const wb=XLSX.utils.book_new();
- const rows=docs.map(d=>({"Número":d.number,"Empresa":d.companyName,"Período":d.period,"Tipo":typeLabel(d.type),"Valor":d.value,"Emissão":dateBr(d.issueDate),"Vencimento":dateBr(d.dueDate),"Situação":d.status,"Pagamento":d.paymentDate?dateBr(d.paymentDate):"","Forma":d.paymentMethod||"","Observações":d.notes||""}));
- const ws=XLSX.utils.json_to_sheet(rows);
- XLSX.utils.book_append_sheet(wb,ws,"Relatório");
- XLSX.writeFile(wb,`Relatorio_DIGITAXI_${todayInput()}.xlsx`);
- createLog("EXPORTAR","Relatório Excel","","");
+function exportarExcel() {
+  const docs = getReportDocuments();
+  if (!docs.length) { showToast("Nenhum documento corresponde aos filtros."); return; }
+  const wb = XLSX.utils.book_new();
+  const rows = docs.map(d => ({ "Número": d.number, "Empresa": d.companyName, "Período": d.period, "Tipo": typeLabel(d.type), "Valor": d.value, "Emissão": dateBr(d.issueDate), "Vencimento": dateBr(d.dueDate), "Situação": d.status, "Pagamento": d.paymentDate ? dateBr(d.paymentDate) : "", "Forma": d.paymentMethod || "", "Observações": d.notes || "" }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb, ws, "Relatório");
+  XLSX.writeFile(wb, `Relatorio_DIGITAXI_${todayInput()}.xlsx`);
+  createLog("EXPORTAR", "Relatório Excel", "", "");
 }
-function exportarOds(){
- const docs=getReportDocuments(); if(!docs.length){showToast("Nenhum documento corresponde aos filtros.");return;}
- const wb=XLSX.utils.book_new(); const ws=XLSX.utils.json_to_sheet(docs.map(d=>({"Número":d.number,"Empresa":d.companyName,"Valor":d.value})));
- XLSX.utils.book_append_sheet(wb,ws,"Relatório");
- XLSX.writeFile(wb,`Relatorio_DIGITAXI_${todayInput()}.ods`,{bookType:"ods"});
+function exportarOds() {
+  const docs = getReportDocuments(); if (!docs.length) { showToast("Nenhum documento corresponde aos filtros."); return; }
+  const wb = XLSX.utils.book_new(); const ws = XLSX.utils.json_to_sheet(docs.map(d => ({ "Número": d.number, "Empresa": d.companyName, "Valor": d.value })));
+  XLSX.utils.book_append_sheet(wb, ws, "Relatório");
+  XLSX.writeFile(wb, `Relatorio_DIGITAXI_${todayInput()}.ods`, { bookType: "ods" });
 }
-function exportarPdf(){renderReport(); setTimeout(()=>window.print(),200);}
+function exportarPdf() { renderReport(); setTimeout(() => window.print(), 200); }
 function renderHistory() {
   const term = $("historySearch").value.trim().toLowerCase();
   const action = $("historyActionFilter").value;
@@ -862,7 +868,7 @@ function changeUserRole(id) {
   const item = state.users.find((user) => user.id === id);
   if (!item) return;
 
-  const roles = ["consulta","financeiro","admin"];
+  const roles = ["consulta", "financeiro", "admin"];
   const nextRole = roles[(roles.indexOf(item.role) + 1) % roles.length];
   showConfirm(
     "Alterar perfil?",
@@ -948,7 +954,7 @@ function openPage(pageId) {
   elements.currentPageTitle.textContent = titles[pageId] || "DIGITAXI Fiscal";
   elements.sidebar.classList.remove("open");
   if (pageId === "relatorios") renderReport();
-  window.scrollTo({top:0, behavior:"smooth"});
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function openModal(id) { $(id).classList.add("active"); }
@@ -996,33 +1002,33 @@ function loadTheme() {
   elements.themeButton.textContent = dark ? "☀ Tema claro" : "☾ Tema escuro";
 }
 
-function canWrite() { return ["admin","financeiro"].includes(state.profile?.role); }
+function canWrite() { return ["admin", "financeiro"].includes(state.profile?.role); }
 function isAdmin() { return state.profile?.role === "admin"; }
 function roleLabel(role) {
-  return ({admin:"Administrador", financeiro:"Financeiro", consulta:"Consulta"})[role] || "Consulta";
+  return ({ admin: "Administrador", financeiro: "Financeiro", consulta: "Consulta" })[role] || "Consulta";
 }
 function typeLabel(type) { return type === "CTE" ? "CT-e" : "Nota Fiscal"; }
 function actionLabel(action) {
-  return ({CRIAR:"Criação",EDITAR:"Edição",PAGAR:"Pagamento",EXCLUIR:"Exclusão",LOGIN:"Acesso",EXPORTAR:"Exportação"})[action] || action;
+  return ({ CRIAR: "Criação", EDITAR: "Edição", PAGAR: "Pagamento", EXCLUIR: "Exclusão", LOGIN: "Acesso", EXPORTAR: "Exportação" })[action] || action;
 }
 function statusBadge(status) { return `<span class="status ${safe(status)}">${safe(status)}</span>`; }
-function sum(items) { return items.reduce((total,item) => total + Number(item.value || 0), 0); }
-function money(value) { return Number(value || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); }
+function sum(items) { return items.reduce((total, item) => total + Number(item.value || 0), 0); }
+function money(value) { return Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
 function moneyCompact(value) {
-  return Number(value || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",notation:"compact",maximumFractionDigits:1});
+  return Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 });
 }
 function parseDate(value) {
   if (!value) return null;
-  const [year,month,day] = value.split("-").map(Number);
-  return new Date(year,month-1,day);
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day);
 }
 function dateBr(value) { const date = parseDate(value); return date ? date.toLocaleDateString("pt-BR") : "-"; }
 function daysUntil(value) {
   const due = parseDate(value);
   if (!due) return 0;
   const now = new Date();
-  const today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  return Math.round((due-today)/86400000);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((due - today) / 86400000);
 }
 function deadlineText(days) {
   if (days < 0) return `Vencido há ${Math.abs(days)} dia(s)`;
@@ -1032,7 +1038,7 @@ function deadlineText(days) {
 }
 function todayInput() {
   const now = new Date();
-  return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 function timestampBr(timestamp) {
   if (!timestamp) return "Agora";
@@ -1047,13 +1053,13 @@ function safe(value) {
 function safeUrl(value) {
   try {
     const url = new URL(value);
-    return ["https:","http:"].includes(url.protocol) ? url.href : "#";
+    return ["https:", "http:"].includes(url.protocol) ? url.href : "#";
   } catch { return "#"; }
 }
-function emptyRow(columns,message) { return `<tr><td colspan="${columns}"><div class="empty-state">${message}</div></td></tr>`; }
-function csvCell(value) { return `"${String(value ?? "").replaceAll('"','""')}"`; }
+function emptyRow(columns, message) { return `<tr><td colspan="${columns}"><div class="empty-state">${message}</div></td></tr>`; }
+function csvCell(value) { return `"${String(value ?? "").replaceAll('"', '""')}"`; }
 function downloadBlob(content, filename, type) {
-  const blob = new Blob([content],{type});
+  const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url; link.download = filename; link.click();
@@ -1062,6 +1068,55 @@ function downloadBlob(content, filename, type) {
 function storageErrorMessage(error) {
   if (String(error?.code).includes("storage/unauthorized")) return "Sem permissão para enviar o arquivo. Publique as regras do Storage.";
   return "Não foi possível salvar o documento.";
+}
+
+function configurarCampoData(id) {
+  const campo = document.getElementById(id);
+
+  if (!campo) return;
+
+  campo.addEventListener("input", () => {
+    let valor = campo.value.replace(/\D/g, "").slice(0, 8);
+
+    if (valor.length > 4) {
+      valor = `${valor.slice(0, 2)}/${valor.slice(2, 4)}/${valor.slice(4)}`;
+    } else if (valor.length > 2) {
+      valor = `${valor.slice(0, 2)}/${valor.slice(2)}`;
+    }
+
+    campo.value = valor;
+  });
+
+  campo.addEventListener("blur", () => {
+    const valor = campo.value.trim();
+    const hoje = new Date();
+
+    const mesAtual = String(hoje.getMonth() + 1).padStart(2, "0");
+    const anoAtual = hoje.getFullYear();
+
+    if (/^\d{1,2}$/.test(valor)) {
+      const dia = valor.padStart(2, "0");
+      campo.value = `${dia}/${mesAtual}/${anoAtual}`;
+      return;
+    }
+
+    if (/^\d{1,2}\/\d{1,2}$/.test(valor)) {
+      const [dia, mes] = valor.split("/");
+      campo.value = `${dia.padStart(2, "0")}/${mes.padStart(2, "0")}/${anoAtual}`;
+    }
+  });
+}
+
+function dataParaFirebase(valor) {
+  if (!valor) return "";
+
+  const partes = valor.split("/");
+
+  if (partes.length !== 3) return valor;
+
+  const [dia, mes, ano] = partes;
+
+  return `${ano}-${mes.padStart(2, "0")}-${dia.padStart(2, "0")}`;
 }
 
 window.editDocument = editDocument;
