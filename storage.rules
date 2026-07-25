@@ -1,0 +1,35 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profile() {
+      return firestore.get(/databases/(default)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
+    function activeUser() {
+      return signedIn() && profile().active == true;
+    }
+
+    function canWrite() {
+      return activeUser() &&
+        (profile().role == 'admin' || profile().role == 'financeiro');
+    }
+
+    match /documentos/{userId}/{fileName} {
+      allow read: if activeUser();
+      allow create, update: if canWrite()
+        && request.resource.size < 10 * 1024 * 1024
+        && (
+          request.resource.contentType == 'application/pdf' ||
+          request.resource.contentType == 'text/xml' ||
+          request.resource.contentType == 'application/xml' ||
+          fileName.matches('.*[.](pdf|PDF|xml|XML)$')
+        );
+      allow delete: if canWrite();
+    }
+  }
+}
