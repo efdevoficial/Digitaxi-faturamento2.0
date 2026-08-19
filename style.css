@@ -319,3 +319,35 @@ tbody tr:hover { background: var(--surface-soft); }
   #printableReport { position: absolute; inset: 0; border: 0; box-shadow: none; padding: 10px; }
   #printableReport table { min-width: 0; font-size: 7px; }
 }
+
+.file-preview {
+    margin-top: 10px;
+}
+
+.selected-file {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px 15px;
+
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+
+    background: #1f1f1f;
+}
+
+.selected-file > span {
+    font-size: 28px;
+}
+
+.selected-file strong {
+    display: block;
+    color: #ffffff;
+}
+
+.selected-file small {
+    display: block;
+    margin-top: 3px;
+    color: #a0a0a0;
+}

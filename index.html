@@ -320,20 +320,21 @@
 
           <div class="form-section">
             <h3>Arquivo e observações</h3>
-            <div class="form-grid">
-              <label class="full">
-                Anexo da nota
-                <input id="documentFile" type="file" accept=".pdf,.xml,application/pdf,text/xml,application/xml"
-                  disabled>
+            
+            <div class="form-group">
 
-                <small class="field-help">
-                  O envio de PDF/XML está temporariamente indisponível.
-                </small> </label>
-              <label class="full">
-                Observações
-                <textarea id="documentNotes" rows="5" maxlength="1000"
-                  placeholder="Informações adicionais para o financeiro ou contabilidade"></textarea>
+              <label for="documentFile">
+                Anexo da nota
               </label>
+
+              <input type="file" id="documentFile" accept=".pdf,application/pdf">
+
+              <small id="fileStatus">
+                Selecione o PDF da Nota Fiscal ou CT-e.
+              </small>
+
+              <div id="filePreview" class="file-preview"></div>
+
             </div>
           </div>
 

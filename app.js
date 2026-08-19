@@ -1,3 +1,5 @@
+const GOOGLE_DRIVE_API_URL = "https://script.google.com/macros/s/AKfycbwMAAhs1nHyD4ERxRUAwjetmu5dCJrMgQ3ex0R3gSWA1zl9GYJ2x3LvUOeUDJ7Rr8aNMA/exec";
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
@@ -1143,6 +1145,78 @@ function configurarCampoMoeda(id) {
     campo.value = valor;
 
   });
+
+}
+
+const documentFile = document.getElementById("documentFile");
+const fileStatus = document.getElementById("fileStatus");
+const filePreview = document.getElementById("filePreview");
+
+if (documentFile) {
+
+    documentFile.addEventListener("change", function () {
+
+        const arquivo = this.files[0];
+
+        if (!arquivo) {
+            fileStatus.textContent =
+                "Selecione o PDF da Nota Fiscal ou CT-e.";
+
+            filePreview.innerHTML = "";
+
+            return;
+        }
+
+        if (arquivo.type !== "application/pdf") {
+
+            alert("Selecione somente arquivos PDF.");
+
+            this.value = "";
+
+            fileStatus.textContent =
+                "Nenhum arquivo selecionado.";
+
+            filePreview.innerHTML = "";
+
+            return;
+        }
+
+        const tamanhoMB =
+            arquivo.size / (1024 * 1024);
+
+        if (tamanhoMB > 10) {
+
+            alert(
+                "O arquivo não pode ter mais de 10 MB."
+            );
+
+            this.value = "";
+
+            fileStatus.textContent =
+                "Nenhum arquivo selecionado.";
+
+            filePreview.innerHTML = "";
+
+            return;
+        }
+
+        fileStatus.textContent =
+            `${arquivo.name} — ${tamanhoMB.toFixed(2)} MB`;
+
+        filePreview.innerHTML = `
+            <div class="selected-file">
+                <span>📄</span>
+
+                <div>
+                    <strong>${arquivo.name}</strong>
+                    <small>
+                        PDF • ${tamanhoMB.toFixed(2)} MB
+                    </small>
+                </div>
+            </div>
+        `;
+
+    });
 
 }
 
