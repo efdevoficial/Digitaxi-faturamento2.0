@@ -423,14 +423,22 @@ async function saveDocument(event) {
     let attachmentName = "";
 
     if (file) {
-      showToast(
-        "O envio de PDF/XML está desativado porque o Firebase Storage não está ativo."
+      showToast("Enviando documento para o Google Drive...");
+
+      const arquivoDrive = await uploadPDFParaDrive(
+        file,
+        selectedCompany.tradeName || selectedCompany.name,
+        $("documentNumber").value.trim(),
+        $("documentType").value,
+        $("issueDate").value
       );
 
-      attachmentUrl = "";
-      attachmentPath = "";
-      attachmentName = "";
+
+      attachmentUrl = arquivoDrive.url;
+      attachmentPath = arquivoDrive.id;
+      attachmentName = arquivoDrive.nome;
     }
+
 
     const manualStatus = $("documentStatus").value;
     const data = {
@@ -476,9 +484,19 @@ async function saveDocument(event) {
     resetDocumentForm();
     openPage("documentos");
   } catch (error) {
-    console.error(error);
-    showToast(storageErrorMessage(error));
+
+    console.error(
+      "Erro ao salvar documento:",
+      error
+    );
+
+    showToast(
+      error.message ||
+      "Não foi possível salvar o documento."
+    );
+
   } finally {
+
     setLoading(false);
   }
 }
@@ -1073,10 +1091,6 @@ function downloadBlob(content, filename, type) {
   link.href = url; link.download = filename; link.click();
   URL.revokeObjectURL(url);
 }
-function storageErrorMessage(error) {
-  if (String(error?.code).includes("storage/unauthorized")) return "Sem permissão para enviar o arquivo. Publique as regras do Storage.";
-  return "Não foi possível salvar o documento.";
-}
 
 function configurarCampoData(id) {
   const campo = document.getElementById(id);
@@ -1154,56 +1168,56 @@ const filePreview = document.getElementById("filePreview");
 
 if (documentFile) {
 
-    documentFile.addEventListener("change", function () {
+  documentFile.addEventListener("change", function () {
 
-        const arquivo = this.files[0];
+    const arquivo = this.files[0];
 
-        if (!arquivo) {
-            fileStatus.textContent =
-                "Selecione o PDF da Nota Fiscal ou CT-e.";
+    if (!arquivo) {
+      fileStatus.textContent =
+        "Selecione o PDF da Nota Fiscal ou CT-e.";
 
-            filePreview.innerHTML = "";
+      filePreview.innerHTML = "";
 
-            return;
-        }
+      return;
+    }
 
-        if (arquivo.type !== "application/pdf") {
+    if (arquivo.type !== "application/pdf") {
 
-            alert("Selecione somente arquivos PDF.");
+      alert("Selecione somente arquivos PDF.");
 
-            this.value = "";
+      this.value = "";
 
-            fileStatus.textContent =
-                "Nenhum arquivo selecionado.";
+      fileStatus.textContent =
+        "Nenhum arquivo selecionado.";
 
-            filePreview.innerHTML = "";
+      filePreview.innerHTML = "";
 
-            return;
-        }
+      return;
+    }
 
-        const tamanhoMB =
-            arquivo.size / (1024 * 1024);
+    const tamanhoMB =
+      arquivo.size / (1024 * 1024);
 
-        if (tamanhoMB > 10) {
+    if (tamanhoMB > 10) {
 
-            alert(
-                "O arquivo não pode ter mais de 10 MB."
-            );
+      alert(
+        "O arquivo não pode ter mais de 10 MB."
+      );
 
-            this.value = "";
+      this.value = "";
 
-            fileStatus.textContent =
-                "Nenhum arquivo selecionado.";
+      fileStatus.textContent =
+        "Nenhum arquivo selecionado.";
 
-            filePreview.innerHTML = "";
+      filePreview.innerHTML = "";
 
-            return;
-        }
+      return;
+    }
 
-        fileStatus.textContent =
-            `${arquivo.name} — ${tamanhoMB.toFixed(2)} MB`;
+    fileStatus.textContent =
+      `${arquivo.name} — ${tamanhoMB.toFixed(2)} MB`;
 
-        filePreview.innerHTML = `
+    filePreview.innerHTML = `
             <div class="selected-file">
                 <span>📄</span>
 
@@ -1216,10 +1230,224 @@ if (documentFile) {
             </div>
         `;
 
-    });
+  });
 
 }
 
+// ============================================================
+// VISUALIZAR PDF
+// ============================================================
+
+function visualizarPDF(url) {
+
+  if (!url) {
+    alert("Este documento não possui PDF anexado.");
+    return;
+  }
+
+  const modal = document.getElementById("pdfModal");
+  const iframe = document.getElementById("pdfViewer");
+  const downloadButton = document.getElementById("downloadPdfButton");
+
+  if (!modal || !iframe || !downloadButton) {
+    console.error("Elementos do visualizador de PDF não encontrados.");
+    return;
+  }
+
+  iframe.src = converterLinkDriveParaPreview(url);
+  downloadButton.href = url;
+  downloadButton.target = "_blank";
+  downloadButton.rel = "noopener noreferrer";
+
+  modal.classList.add("active");
+
+  document.body.style.overflow = "hidden";
+}
+
+
+// ============================================================
+// FECHAR VISUALIZADOR
+// ============================================================
+
+function fecharVisualizadorPDF() {
+
+  const modal = document.getElementById("pdfModal");
+  const iframe = document.getElementById("pdfViewer");
+
+  if (modal) {
+    modal.classList.remove("active");
+  }
+
+  if (iframe) {
+    iframe.src = "";
+  }
+
+  document.body.style.overflow = "";
+}
+
+
+// ============================================================
+// FECHAR AO CLICAR FORA DO PDF
+// ============================================================
+
+document.addEventListener("click", function (event) {
+
+  const modal = document.getElementById("pdfModal");
+
+  if (!modal) {
+    return;
+  }
+
+  if (event.target === modal) {
+    fecharVisualizadorPDF();
+  }
+
+});
+
+
+// ============================================================
+// TECLA ESC
+// ============================================================
+
+document.addEventListener("keydown", function (event) {
+
+  if (event.key === "Escape") {
+    fecharVisualizadorPDF();
+  }
+
+});
+
+function converterLinkDriveParaPreview(url) {
+
+  if (!url) {
+    return "";
+  }
+
+  const match = url.match(
+    /\/file\/d\/([^/]+)/
+  );
+
+  if (!match) {
+    return url;
+  }
+
+  const id = match[1];
+
+  return `https://drive.google.com/file/d/${id}/preview`;
+}
+
+async function uploadPDFParaDrive(
+  file,
+  empresa,
+  numero,
+  tipo,
+  dataEmissao
+) {
+
+  const GOOGLE_DRIVE_API_URL =
+    "https://script.google.com/macros/s/AKfycbwMAAhs1nHyD4ERxRUAwjetmu5dCJrMgQ3ex0R3gSWA1zl9GYJ2x3LvUOeUDJ7Rr8aNMA/exec";
+
+  if (!GOOGLE_DRIVE_API_URL) {
+    throw new Error(
+      "A URL do Google Drive não foi configurada."
+    );
+  }
+
+  const base64 = await new Promise((resolve, reject) => {
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+
+      const resultado = reader.result;
+
+      const partes = resultado.split(",");
+
+      resolve(partes[1]);
+    };
+
+    reader.onerror = () => {
+      reject(
+        new Error(
+          "Não foi possível ler o arquivo."
+        )
+      );
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+
+  const payload = {
+
+    arquivo: base64,
+
+    nomeArquivo: file.name,
+
+    mimeType: file.type ||
+      "application/octet-stream",
+
+    empresa,
+
+    numero,
+
+    tipo,
+
+    dataEmissao
+
+  };
+
+
+  const response = await fetch(
+    GOOGLE_DRIVE_API_URL,
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type":
+          "text/plain;charset=utf-8"
+      },
+
+      body: JSON.stringify(payload)
+    }
+  );
+
+
+  if (!response.ok) {
+
+    throw new Error(
+      "O Google Drive não respondeu corretamente."
+    );
+  }
+
+
+  const resultado =
+    await response.json();
+
+
+  if (!resultado.sucesso) {
+
+    throw new Error(
+      resultado.erro ||
+      "Não foi possível enviar o arquivo."
+    );
+  }
+
+
+  return {
+
+    id: resultado.id,
+
+    url: resultado.url,
+
+    nome: resultado.nome,
+
+    tamanho: resultado.tamanho,
+
+    pasta: resultado.pasta
+
+  };
+}
 window.editDocument = editDocument;
 window.markPaid = markPaid;
 window.deleteDocument = deleteDocument;
