@@ -585,209 +585,218 @@ tbody tr:hover { background: var(--surface-soft); }
 }
 
 /* =========================================================
-   APRESENTAÇÃO DO SITE
+   AJUDA / APRESENTAÇÃO
 ========================================================= */
 
-.presentation-screen {
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    padding: 40px 24px;
+.help-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+
+    padding: 38px;
+
+    margin-bottom: 22px;
+
+    border-radius: 18px;
+
     color: #fff;
 
     background:
         radial-gradient(
-            circle at 15% 20%,
-            rgba(244,196,0,.20),
+            circle at 85% 20%,
+            rgba(244,196,0,.25),
             transparent 30%
-        ),
-        radial-gradient(
-            circle at 85% 80%,
-            rgba(244,196,0,.12),
-            transparent 28%
         ),
         linear-gradient(
             135deg,
-            #080808 0%,
-            #151515 45%,
-            #242424 100%
+            #101010,
+            #292929
         );
+
+    box-shadow: var(--shadow);
 }
 
-.presentation-content {
-    width: min(1050px, 100%);
+.help-hero-content {
+    max-width: 720px;
+}
+
+.help-hero h2 {
+    margin: 10px 0 14px;
+
+    font-size: clamp(25px, 4vw, 38px);
+
+    line-height: 1.15;
+}
+
+.help-hero h2 span {
+    color: var(--yellow);
+}
+
+.help-hero p {
+    max-width: 650px;
+
+    color: #bdbdbd;
+
+    font-size: 12px;
+
+    line-height: 1.7;
+
+    margin-bottom: 24px;
+}
+
+.help-hero-logo {
+    min-width: 210px;
+
     text-align: center;
 }
 
-.presentation-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 13px;
-    margin-bottom: 55px;
-    text-align: left;
-}
+.help-hero-logo div {
+    width: 105px;
+    height: 105px;
 
-.presentation-brand .brand-logo {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    background: var(--yellow);
-    color: #111;
     display: grid;
     place-items: center;
-    font-size: 25px;
+
+    margin: auto;
+
+    border-radius: 27px;
+
+    color: #111;
+    background: var(--yellow);
+
+    font-size: 48px;
     font-weight: 900;
-    box-shadow: 0 10px 30px rgba(244,196,0,.18);
+
+    box-shadow:
+        0 15px 40px rgba(244,196,0,.2);
 }
 
-.presentation-brand strong {
+.help-hero-logo strong {
     display: block;
-    font-size: 20px;
+
+    margin-top: 15px;
+
+    font-size: 17px;
+
     letter-spacing: 1px;
 }
 
-.presentation-brand span {
+.help-hero-logo small {
     display: block;
+
     margin-top: 4px;
+
     color: #999;
-    font-size: 11px;
-}
 
-.presentation-text {
-    max-width: 850px;
-    margin: auto;
-}
-
-.presentation-text .overline {
-    color: var(--yellow);
-}
-
-.presentation-text h1 {
-    margin: 15px 0 20px;
-    font-size: clamp(38px, 6vw, 70px);
-    line-height: 1.04;
-    letter-spacing: -2px;
-}
-
-.presentation-text h1 span {
-    color: var(--yellow);
-}
-
-.presentation-text p {
-    max-width: 680px;
-    margin: auto;
-    color: #b7b7b7;
-    font-size: 15px;
-    line-height: 1.8;
-}
-
-.presentation-actions {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 32px;
-    flex-wrap: wrap;
-}
-
-.presentation-button {
-    min-height: 48px;
-    padding: 0 22px;
-    border-radius: 11px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid transparent;
-    font-size: 12px;
-    font-weight: 800;
-    text-decoration: none;
-    cursor: pointer;
-    transition: .2s ease;
-}
-
-.presentation-button:hover {
-    transform: translateY(-2px);
-}
-
-.presentation-button.primary {
-    color: #111;
-    background: var(--yellow);
-}
-
-.presentation-button.primary:hover {
-    background: var(--yellow-dark);
-}
-
-.presentation-button.secondary {
-    color: #fff;
-    background: rgba(255,255,255,.06);
-    border-color: #444;
-}
-
-.presentation-button.secondary:hover {
-    background: rgba(255,255,255,.10);
-    border-color: var(--yellow);
-}
-
-.presentation-features {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    max-width: 850px;
-    margin: 60px auto 30px;
-}
-
-.presentation-features div {
-    padding: 18px 12px;
-    border: 1px solid #303030;
-    border-radius: 13px;
-    background: rgba(255,255,255,.035);
-}
-
-.presentation-features strong {
-    display: block;
-    font-size: 21px;
-    margin-bottom: 8px;
-}
-
-.presentation-features span {
-    color: #aaa;
     font-size: 10px;
 }
 
-.presentation-footer {
-    color: #666;
-    font-size: 9px;
+.help-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 17px;
+
+    margin-bottom: 22px;
 }
 
-@media (max-width: 650px) {
+.help-card {
+    min-height: 190px;
+}
 
-    .presentation-screen {
-        padding: 30px 18px;
+.help-icon {
+    width: 42px;
+    height: 42px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 16px;
+
+    border-radius: 11px;
+
+    background: rgba(244,196,0,.13);
+
+    font-size: 20px;
+}
+
+.help-card h3 {
+    font-size: 14px;
+
+    margin-bottom: 9px;
+}
+
+.help-card p {
+    color: var(--muted);
+
+    font-size: 10px;
+
+    line-height: 1.7;
+}
+
+.help-info {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+}
+
+.help-info h3 {
+    margin-top: 7px;
+
+    font-size: 15px;
+}
+
+.help-info p {
+    color: var(--muted);
+
+    font-size: 10px;
+
+    margin-top: 6px;
+}
+
+
+@media (max-width: 1000px) {
+
+    .help-grid {
+        grid-template-columns: 1fr 1fr;
     }
 
-    .presentation-brand {
-        margin-bottom: 40px;
-    }
+}
 
-    .presentation-text h1 {
-        letter-spacing: -1px;
-    }
 
-    .presentation-text p {
-        font-size: 13px;
-    }
+@media (max-width: 700px) {
 
-    .presentation-actions {
+    .help-hero {
         flex-direction: column;
+
+        align-items: flex-start;
+
+        padding: 27px;
     }
 
-    .presentation-button {
+    .help-hero-logo {
         width: 100%;
     }
 
-    .presentation-features {
-        grid-template-columns: 1fr 1fr;
-        margin-top: 40px;
+    .help-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .help-info {
+        flex-direction: column;
+
+        align-items: flex-start;
+    }
+
+    .help-info .button {
+        width: 100%;
     }
 
 }
