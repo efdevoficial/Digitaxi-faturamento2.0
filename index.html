@@ -320,7 +320,7 @@
 
           <div class="form-section">
             <h3>Arquivo e observações</h3>
-            
+
             <div class="form-group">
 
               <label for="documentFile">
@@ -336,6 +336,16 @@
               <div id="filePreview" class="file-preview"></div>
 
             </div>
+
+            <div class="form-group">
+              <label for="documentNotes">
+                Observações
+              </label>
+
+              <textarea id="documentNotes" rows="4" maxlength="1000"
+                placeholder="Digite alguma observação sobre a Nota Fiscal ou CT-e..."></textarea>
+            </div>
+
           </div>
 
           <div class="form-actions">
@@ -634,65 +644,46 @@
      VISUALIZADOR DE PDF
 ========================================================= -->
 
-<div id="pdfModal" class="pdf-modal">
+  <div id="pdfModal" class="pdf-modal">
 
     <div class="pdf-modal-content">
 
-        <div class="pdf-modal-header">
+      <div class="pdf-modal-header">
 
-            <div>
-                <h2>Visualização do documento</h2>
-                <span>Documento fiscal anexado</span>
-            </div>
-
-            <button
-                type="button"
-                class="pdf-close"
-                onclick="fecharVisualizadorPDF()"
-                title="Fechar"
-            >
-                ✕
-            </button>
-
+        <div>
+          <h2>Visualização do documento</h2>
+          <span>Documento fiscal anexado</span>
         </div>
 
+        <button type="button" class="pdf-close" onclick="fecharVisualizadorPDF()" title="Fechar">
+          ✕
+        </button>
 
-        <div class="pdf-viewer-container">
-
-            <iframe
-                id="pdfViewer"
-                title="Visualização do PDF"
-            ></iframe>
-
-        </div>
+      </div>
 
 
-        <div class="pdf-modal-footer">
+      <div class="pdf-viewer-container">
 
-            <button
-                type="button"
-                class="btn-secondary"
-                onclick="fecharVisualizadorPDF()"
-            >
-                Fechar
-            </button>
+        <iframe id="pdfViewer" title="Visualização do PDF"></iframe>
 
-            <a
-                id="downloadPdfButton"
-                class="btn-primary"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                download
-            >
-                ⬇️ Baixar PDF
-            </a>
+      </div>
 
-        </div>
+
+      <div class="pdf-modal-footer">
+
+        <button type="button" class="btn-secondary" onclick="fecharVisualizadorPDF()">
+          Fechar
+        </button>
+
+        <a id="downloadPdfButton" class="btn-primary" href="#" target="_blank" rel="noopener noreferrer" download>
+          ⬇️ Baixar PDF
+        </a>
+
+      </div>
 
     </div>
 
-</div>
+  </div>
   <div class="toast" id="toast"></div>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script type="module" src="app.js"></script>
