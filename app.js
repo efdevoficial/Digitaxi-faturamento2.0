@@ -1466,6 +1466,37 @@ function addEvent(id, event, callback) {
 
   element.addEventListener(event, callback);
 }
+
+document.getElementById("exportExcel").addEventListener("click", () => {
+
+    const tabela = document.querySelector("#reportTable");
+
+    if (!tabela) {
+        alert("Tabela de relatório não encontrada.");
+        return;
+    }
+
+    if (typeof XLSX === "undefined") {
+        alert("A biblioteca Excel não foi carregada.");
+        return;
+    }
+
+    const workbook = XLSX.utils.book_new();
+
+    const worksheet = XLSX.utils.table_to_sheet(tabela.closest("table"));
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "Relatório Fiscal"
+    );
+
+    XLSX.writeFile(
+        workbook,
+        "Relatorio_Fiscal_DIGITAXI.xlsx"
+    );
+
+});
 window.editDocument = editDocument;
 window.markPaid = markPaid;
 window.deleteDocument = deleteDocument;
