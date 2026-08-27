@@ -113,35 +113,42 @@ function bindStaticEvents() {
     });
   });
 
-  $("documentForm").addEventListener("submit", saveDocument);
-  $("cancelDocumentForm").addEventListener("click", () => { resetDocumentForm(); openPage("documentos"); });
-  $("documentStatus").addEventListener("change", syncPaymentDate);
-  $("documentSearch").addEventListener("input", renderDocuments);
-  $("documentTypeFilter").addEventListener("change", renderDocuments);
-  $("documentStatusFilter").addEventListener("change", renderDocuments);
-  $("documentCompanyFilter").addEventListener("change", renderDocuments);
-  $("clearDocumentFilters").addEventListener("click", clearDocumentFilters);
+  const documentForm = $("documentForm");
 
-  $("newCompanyButton").addEventListener("click", () => openCompanyModal());
-  $("companyForm").addEventListener("submit", saveCompany);
+  if (documentForm) {
+    addEvent("documentForm", "submit", saveDocument);
+  }
+  const cancelDocumentForm = $("cancelDocumentForm");
+  if (cancelDocumentForm) {
+    addEvent("cancelDocumentForm", "click", () => { resetDocumentForm(); openPage("documentos"); });
+  }
+  addEvent("documentStatus", "change", syncPaymentDate);
+  addEvent("documentSearch", "input", renderDocuments);
+  addEvent("documentTypeFilter", "change", renderDocuments);
+  addEvent("documentStatusFilter", "change", renderDocuments);
+  addEvent("documentCompanyFilter", "change", renderDocuments);
+  addEvent("clearDocumentFilters", "click", clearDocumentFilters);
 
-  $("refreshReport").addEventListener("click", renderReport);
+  addEvent("newCompanyButton", "click", () => openCompanyModal());
+  addEvent("companyForm", "submit", saveCompany);
+
+  addEvent("refreshReport", "click", renderReport);
   const exportExcelButton = $("exportExcel") || $("exportCsv");
-  exportExcelButton?.addEventListener("click", exportarExcel);
-  $("exportOds")?.addEventListener("click", exportarOds);
-  $("exportPdf")?.addEventListener("click", exportarPdf);
-  $("printReport").addEventListener("click", () => { renderReport(); window.print(); });
+  addEvent(exportExcelButton, "click", exportarExcel);
+  addEvent("exportOds", "click", exportarOds);
+  addEvent("exportPdf", "click", exportarPdf);
+  addEvent("printReport", "click", () => { renderReport(); window.print(); });
   ["reportStartDate", "reportEndDate", "reportCompany", "reportType", "reportStatus"]
-    .forEach((id) => $(id).addEventListener("change", renderReport));
+    .forEach((id) => addEvent(id, "change", renderReport));
 
-  $("historySearch").addEventListener("input", renderHistory);
-  $("historyActionFilter").addEventListener("change", renderHistory);
+  addEvent("historySearch", "input", renderHistory);
+  addEvent("historyActionFilter", "change", renderHistory);
 
-  $("newUserButton").addEventListener("click", () => openModal("userModal"));
-  $("userForm").addEventListener("submit", createUserAccount);
+  addEvent("newUserButton", "click", () => openModal("userModal"));
+  addEvent("userForm", "submit", createUserAccount);
 
-  elements.cancelConfirm.addEventListener("click", closeConfirm);
-  elements.acceptConfirm.addEventListener("click", async () => {
+  addEvent("cancelConfirm", "click", closeConfirm);
+  addEvent("acceptConfirm", "click", async () => {
     if (typeof state.confirmAction === "function") await state.confirmAction();
     closeConfirm();
   });
@@ -1447,6 +1454,17 @@ async function uploadPDFParaDrive(
     pasta: resultado.pasta
 
   };
+}
+
+function addEvent(id, event, callback) {
+  const element = document.getElementById(id);
+
+  if (!element) {
+    console.warn(`Elemento #${id} não encontrado no HTML.`);
+    return;
+  }
+
+  element.addEventListener(event, callback);
 }
 window.editDocument = editDocument;
 window.markPaid = markPaid;
