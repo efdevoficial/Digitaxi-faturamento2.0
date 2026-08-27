@@ -1497,6 +1497,23 @@ document.getElementById("exportExcel").addEventListener("click", () => {
     );
 
 });
+
+const enterSystemButton = document.getElementById("enterSystemButton");
+const presentationScreen = document.getElementById("presentationScreen");
+
+if (enterSystemButton) {
+
+    enterSystemButton.addEventListener("click", () => {
+
+        presentationScreen.classList.add("hidden");
+
+        document
+            .getElementById("authScreen")
+            .classList.remove("hidden");
+
+    });
+
+}
 window.editDocument = editDocument;
 window.markPaid = markPaid;
 window.deleteDocument = deleteDocument;
