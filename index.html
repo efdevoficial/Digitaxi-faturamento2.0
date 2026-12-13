@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Sistema fiscal e de faturamento da DIGITAXI">
+  <title>DIGITAXI Fiscal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
+</head>
+
+<body>
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-hero">
+      <img class="hero-logo" src="assets/logo-light.svg" alt="DIGITAXI">
+      <span class="overline">FISCAL &amp; FATURAMENTO</span>
+      <h2>Notas e CT-es sob controle, do lançamento ao pagamento.</h2>
+      <ul>
+        <li>Vencimentos acompanhados automaticamente</li>
+        <li>PDFs guardados no Google Drive</li>
+        <li>Relatórios prontos para a contabilidade</li>
+      </ul>
+    </div>
+    <div class="auth-shell">
+      <div class="auth-brand"><img class="auth-logo logo-light-only" src="assets/logo.svg" alt="DIGITAXI"><img class="auth-logo logo-dark-only" src="assets/logo-light.svg" alt="DIGITAXI"></div>
+
+      <form class="auth-card" id="loginForm">
+        <span class="overline">ACESSO RESTRITO</span>
+        <h2>Entrar no sistema</h2>
+        <p>Utilize a conta cadastrada para o setor de faturamento.</p>
+
+        <label>
+          E-mail
+          <input id="loginEmail" type="email" autocomplete="username" placeholder="financeiro@digitaxi.com.br" required>
+        </label>
+
+        <label>
+          Senha
+          <div class="password-box">
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Digite sua senha"
+              required>
+            <button id="showPassword" type="button">Mostrar</button>
+          </div>
+        </label>
+
+        <div class="auth-message" id="authMessage"></div>
+        <button class="button primary full" type="submit">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="application hidden" id="application">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand"><img src="assets/logo-light.svg" alt="DIGITAXI"></div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-button active" data-page="dashboard"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span> Dashboard</button>
+        <button class="nav-button" data-page="documentos"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span> Documentos</button>
+        <button class="nav-button role-write" data-page="novo-documento"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span> Novo documento</button>
+        <button class="nav-button" data-page="empresas"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/></svg></span> Empresas</button>
+        <button class="nav-button" data-page="vencimentos"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span> Vencimentos</button>
+        <button class="nav-button" data-page="relatorios"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span> Relatórios</button>
+        <button class="nav-button" data-page="historico"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 8v4l3 2"/></svg></span> Histórico</button>
+        <button class="nav-button role-admin" data-page="usuarios"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></span> Usuários</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-control" id="themeButton">☾ Tema escuro</button>
+        <button class="sidebar-control danger-text" id="logoutButton">↪ Sair do sistema</button>
+        <small>DIGITAXI © 2026</small>
+        <small>Versão 3.0.0</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button class="menu-button" id="menuButton">☰</button>
+          <div>
+            <h1 id="currentPageTitle">Dashboard</h1>
+            <p>Gestão integrada do faturamento</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <img class="topbar-logo logo-light-only" src="assets/logo.svg" alt="DIGITAXI"><img class="topbar-logo logo-dark-only" src="assets/logo-light.svg" alt="DIGITAXI">
+          <img class="topbar-mark" src="assets/logo-mark.svg" alt="DIGITAXI">
+          <button class="notification-button" id="notificationButton" title="Ativar notificações">
+            🔔 <span id="notificationBadge">0</span>
+          </button>
+          <div class="user-card">
+            <div class="avatar" id="userInitial">F</div>
+            <div>
+              <strong id="loggedUserName">Faturamento</strong>
+              <span id="loggedUserRole">Carregando...</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="page active" id="dashboard">
+        <div class="welcome-banner">
+          <img class="banner-mark" src="assets/logo-mark.svg" alt="">
+          <div>
+            <span class="overline">VISÃO GERAL</span>
+            <h2>Controle fiscal em tempo real</h2>
+            <p>Notas fiscais, CT-es, vencimentos, anexos e relatórios centralizados para toda a equipe autorizada.</p>
+          </div>
+          <button class="button primary role-write" data-go="novo-documento">+ Novo documento</button>
+        </div>
+
+        <div class="metrics">
+          <article class="metric yellow">
+            <div class="metric-label">Valor total</div>
+            <strong id="metricTotal">R$ 0,00</strong>
+            <small id="metricTotalCount">0 documentos ativos</small>
+          </article>
+          <article class="metric green">
+            <div class="metric-label">Total pago</div>
+            <strong id="metricPaid">R$ 0,00</strong>
+            <small id="metricPaidCount">0 documentos</small>
+          </article>
+          <article class="metric orange">
+            <div class="metric-label">Total pendente</div>
+            <strong id="metricPending">R$ 0,00</strong>
+            <small id="metricPendingCount">0 documentos</small>
+          </article>
+          <article class="metric red">
+            <div class="metric-label">Total vencido</div>
+            <strong id="metricOverdue">R$ 0,00</strong>
+            <small id="metricOverdueCount">0 documentos</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Distribuição financeira</h3>
+                <p>Quanto já foi pago, está pendente ou vencido</p>
+              </div>
+            </div>
+            <div id="financialChart" class="fin-chart"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Próximos vencimentos</h3>
+                <p>Até sete dias</p>
+              </div>
+            </div>
+            <div class="list-stack" id="upcomingList"></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Últimos documentos</h3>
+              <p>Lançamentos mais recentes</p>
+            </div>
+            <button class="link-button" data-go="documentos">Ver todos</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Número</th>
+                  <th>Empresa</th>
+                  <th>Tipo</th>
+                  <th>Emissão</th>
+                  <th>Valor</th>
+                  <th>Vencimento</th>
+                  <th>Situação</th>
+                </tr>
+              </thead>
+              <tbody id="recentDocumentsTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="documentos">
+        <div class="page-heading">
+          <div>
+            <h2>Documentos fiscais</h2>
+            <p>Consulte, filtre e gerencie Notas Fiscais e CT-es.</p>
+          </div>
+          <button class="button primary role-write" data-go="novo-documento">+ Novo documento</button>
+        </div>
+
+        <div class="filter-bar">
+          <input id="documentSearch" type="search" placeholder="Pesquisar número, empresa, período ou observação">
+          <select id="documentTypeFilter">
+            <option value="">Todos os tipos</option>
+            <option value="NF">Nota Fiscal</option>
+            <option value="CTE">CT-e</option>
+          </select>
+          <select id="documentStatusFilter">
+            <option value="">Todas as situações</option>
+            <option value="Pendente">Pendente</option>
+            <option value="Pago">Pago</option>
+            <option value="Vencido">Vencido</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+          <select id="documentCompanyFilter">
+            <option value="">Todas as empresas</option>
+          </select>
+          <button class="button secondary" id="clearDocumentFilters">Limpar</button>
+        </div>
+
+        <article class="panel">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Número</th>
+                  <th>Empresa</th>
+                  <th>Período</th>
+                  <th>Tipo</th>
+                  <th>Valor</th>
+                  <th>Vencimento</th>
+                  <th>Situação</th>
+                  <th>Anexo</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="documentsTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="novo-documento">
+        <div class="page-heading">
+          <div>
+            <h2 id="documentFormTitle">Novo documento</h2>
+            <p>Cadastre uma Nota Fiscal ou CT-e e anexe o PDF ou XML.</p>
+          </div>
+        </div>
+
+        <form class="panel form-panel" id="documentForm">
+          <input id="documentId" type="hidden">
+          <input id="currentAttachmentPath" type="hidden">
+          <input id="currentAttachmentUrl" type="hidden">
+
+          <div class="form-section">
+            <h3>Identificação</h3>
+            <div class="form-grid">
+              <label>
+                Empresa
+                <select id="companyId" required>
+                  <option value="">Selecione uma empresa</option>
+                </select>
+              </label>
+              <label>
+                Tipo de documento
+                <select id="documentType" required>
+                  <option value="">Selecione</option>
+                  <option value="NF">Nota Fiscal</option>
+                  <option value="CTE">CT-e</option>
+                </select>
+              </label>
+              <label>
+                Número da Nota / CT-e
+                <input id="documentNumber" type="text" maxlength="40" placeholder="Ex.: 4101 ou 8321" required>
+              </label>
+              <label>
+                Período / Fechamento
+                <input id="documentPeriod" type="text" maxlength="80" placeholder="Ex.: 01/07 a 31/07/2026" required>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Valores e datas</h3>
+            <p class="section-hint">As datas aceitam digitação rápida: <b>20102026</b> vira <b>20/10/2026</b>.</p>
+            <div class="form-grid">
+              <label>
+                Valor
+                <input type="text" id="documentValue" placeholder="R$ 0,00" autocomplete="off" inputmode="numeric" required>
+                <small class="hint">Digite apenas números: 150000 vira R$ 1.500,00</small>
+              </label>
+              <label>
+                Data de emissão
+                <input type="text" id="issueDate" placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric" required>
+              </label>
+              <label>
+                Data de vencimento
+                <input type="text" id="dueDate" placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric" required>
+              </label>
+              <label>
+                Situação
+                <select id="documentStatus" required>
+                  <option value="Pendente">Pendente</option>
+                  <option value="Pago">Pago</option>
+                  <option value="Cancelado">Cancelado</option>
+                </select>
+              </label>
+              <label class="pay-field hidden">
+                Data de pagamento
+                <input type="text" id="paymentDate" placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric">
+              </label>
+              <label class="pay-field hidden">
+                Forma de pagamento
+                <select id="paymentMethod">
+                  <option value="">Não informado</option>
+                  <option value="Boleto">Boleto</option>
+                  <option value="PIX">PIX</option>
+                  <option value="Transferência">Transferência</option>
+                  <option value="Débito">Débito</option>
+                  <option value="Outro">Outro</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Arquivo e observações</h3>
+
+            <div class="form-group">
+
+              <label for="documentFile">
+                Anexo da nota
+              </label>
+
+              <input type="file" id="documentFile" accept=".pdf,application/pdf">
+
+              <small id="fileStatus">
+                Selecione o PDF da Nota Fiscal ou CT-e.
+              </small>
+
+              <div id="filePreview" class="file-preview"></div>
+
+            </div>
+
+            <div class="form-group">
+              <label for="documentNotes">
+                Observações
+              </label>
+
+              <textarea id="documentNotes" rows="4" maxlength="1000"
+                placeholder="Digite alguma observação sobre a Nota Fiscal ou CT-e..."></textarea>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button class="button secondary" id="cancelDocumentForm" type="button">Cancelar</button>
+            <button class="button primary" id="saveDocumentButton" type="submit">Salvar documento</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="page" id="empresas">
+        <div class="page-heading">
+          <div>
+            <h2>Empresas</h2>
+            <p>Clientes vinculados aos documentos fiscais.</p>
+          </div>
+          <button class="button primary role-write" id="newCompanyButton">+ Nova empresa</button>
+        </div>
+
+        <div class="company-grid" id="companiesGrid"></div>
+      </section>
+
+      <section class="page" id="vencimentos">
+        <div class="page-heading">
+          <div>
+            <h2>Vencimentos</h2>
+            <p>Acompanhamento dos documentos em aberto.</p>
+          </div>
+        </div>
+
+        <div class="deadline-metrics">
+          <article><span>Vencidos</span><strong id="deadlineOverdueCount">0</strong></article>
+          <article><span>Vencem hoje</span><strong id="deadlineTodayCount">0</strong></article>
+          <article><span>Próximos 7 dias</span><strong id="deadlineWeekCount">0</strong></article>
+          <article><span>Próximos 30 dias</span><strong id="deadlineMonthCount">0</strong></article>
+        </div>
+
+        <article class="panel">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Número</th>
+                  <th>Empresa</th>
+                  <th>Tipo</th>
+                  <th>Valor</th>
+                  <th>Vencimento</th>
+                  <th>Prazo</th>
+                  <th>Situação</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="deadlinesTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="relatorios">
+        <div class="page-heading">
+          <div>
+            <h2>Relatórios para contabilidade</h2>
+            <p>Filtre, confira a prévia e exporte para Excel ou PDF.</p>
+          </div>
+        </div>
+
+        <article class="panel report-filter-panel">
+          <div class="form-grid">
+            <label>
+              Emissão inicial
+              <input id="reportStartDate" type="date">
+            </label>
+            <label>
+              Emissão final
+              <input id="reportEndDate" type="date">
+            </label>
+            <label>
+              Empresa
+              <select id="reportCompany">
+                <option value="">Todas as empresas</option>
+              </select>
+            </label>
+            <label>
+              Tipo
+              <select id="reportType">
+                <option value="">Todos os tipos</option>
+                <option value="NF">Nota Fiscal</option>
+                <option value="CTE">CT-e</option>
+              </select>
+            </label>
+            <label>
+              Situação
+              <select id="reportStatus">
+                <option value="">Todas as situações</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Pago">Pago</option>
+                <option value="Vencido">Vencido</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="button secondary" id="refreshReport" type="button">Atualizar prévia</button>
+            <button class="button primary" id="exportExcel" type="button">
+              📊 Exportar Excel (.xlsx)
+            </button> <button class="button secondary" id="printReport" type="button">Imprimir / PDF</button>
+          </div>
+        </article>
+
+        <div class="metrics">
+          <article class="metric yellow">
+            <div class="metric-label">Total</div><strong id="reportTotal">R$ 0,00</strong>
+          </article>
+          <article class="metric green">
+            <div class="metric-label">Pago</div><strong id="reportPaid">R$ 0,00</strong>
+          </article>
+          <article class="metric orange">
+            <div class="metric-label">Pendente</div><strong id="reportPending">R$ 0,00</strong>
+          </article>
+          <article class="metric red">
+            <div class="metric-label">Vencido</div><strong id="reportOverdue">R$ 0,00</strong>
+          </article>
+        </div>
+
+        <article class="panel printable-report" id="printableReport">
+          <div class="report-brand">
+            <div>
+              <img class="report-logo logo-light-only" src="assets/logo.svg" alt="DIGITAXI"><img class="report-logo logo-dark-only" src="assets/logo-light.svg" alt="DIGITAXI">
+              <p>Relatório Fiscal para Contabilidade</p>
+            </div>
+            <div>
+              <strong id="reportGeneratedAt"></strong>
+              <span id="reportPeriod"></span>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Número</th>
+                  <th>Empresa</th>
+                  <th>Período</th>
+                  <th>Tipo</th>
+                  <th>Valor</th>
+                  <th>Emissão</th>
+                  <th>Vencimento</th>
+                  <th>Situação</th>
+                  <th>Pagamento</th>
+                  <th>Forma</th>
+                  <th>Observações</th>
+                </tr>
+              </thead>
+              <tbody id="reportTable"></tbody>
+            </table>
+          </div>
+
+          <div class="report-summary">
+            <div><span>Documentos</span><strong id="reportCount">0</strong></div>
+            <div><span>Notas Fiscais</span><strong id="reportNfCount">0</strong></div>
+            <div><span>CT-es</span><strong id="reportCteCount">0</strong></div>
+            <div><span>Total ativo</span><strong id="reportFooterTotal">R$ 0,00</strong></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="historico">
+        <div class="page-heading">
+          <div>
+            <h2>Histórico de alterações</h2>
+            <p>Registro de ações realizadas pelos usuários.</p>
+          </div>
+        </div>
+
+        <div class="filter-bar history-filter">
+          <input id="historySearch" type="search" placeholder="Pesquisar usuário, ação ou documento">
+          <select id="historyActionFilter">
+            <option value="">Todas as ações</option>
+            <option value="CRIAR">Criação</option>
+            <option value="EDITAR">Edição</option>
+            <option value="PAGAR">Pagamento</option>
+            <option value="EXCLUIR">Exclusão</option>
+            <option value="LOGIN">Login</option>
+          </select>
+        </div>
+
+        <article class="panel">
+          <div class="timeline" id="historyTimeline"></div>
+        </article>
+      </section>
+
+      <section class="page" id="usuarios">
+        <div class="page-heading">
+          <div>
+            <h2>Usuários do faturamento</h2>
+            <p>Crie acessos e defina o nível de permissão.</p>
+          </div>
+          <button class="button primary" id="newUserButton">+ Novo usuário</button>
+        </div>
+
+        <article class="panel">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th>Perfil</th>
+                  <th>Status</th>
+                  <th>Criado em</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="usersTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+ 
+  <div class="modal-overlay" id="companyModal">
+    <form class="modal" id="companyForm">
+      <input id="companyRecordId" type="hidden">
+      <div class="modal-heading">
+        <div>
+          <span class="overline">CADASTRO</span>
+          <h3 id="companyModalTitle">Nova empresa</h3>
+        </div>
+        <button class="icon-button" data-close-modal="companyModal" type="button">×</button>
+      </div>
+      <div class="modal-form">
+        <label>Razão social<input id="companyName" type="text" maxlength="120" required></label>
+        <label>Nome fantasia<input id="companyTradeName" type="text" maxlength="120"></label>
+        <label>CNPJ<input id="companyCnpj" type="text" maxlength="18" placeholder="00.000.000/0000-00"></label>
+        <label>E-mail financeiro<input id="companyEmail" type="email"></label>
+        <label>Prazo padrão (dias)<input id="companyPaymentDays" type="number" min="0" max="365" value="15"></label>
+        <label>Observações<textarea id="companyNotes" rows="3" maxlength="600"></textarea></label>
+      </div>
+      <div class="form-actions">
+        <button class="button secondary" data-close-modal="companyModal" type="button">Cancelar</button>
+        <button class="button primary" type="submit">Salvar empresa</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-overlay" id="userModal">
+    <form class="modal" id="userForm">
+      <div class="modal-heading">
+        <div>
+          <span class="overline">NOVO ACESSO</span>
+          <h3>Cadastrar usuário</h3>
+        </div>
+        <button class="icon-button" data-close-modal="userModal" type="button">×</button>
+      </div>
+      <div class="modal-form">
+        <label>Nome completo<input id="newUserName" type="text" maxlength="100" required></label>
+        <label>E-mail<input id="newUserEmail" type="email" required></label>
+        <label>Senha inicial<input id="newUserPassword" type="password" minlength="6" required></label>
+        <label>
+          Perfil
+          <select id="newUserRole" required>
+            <option value="consulta">Consulta</option>
+            <option value="financeiro">Financeiro</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </label>
+      </div>
+      <div class="permission-info">
+        <strong>Consulta:</strong> apenas visualiza. <strong>Financeiro:</strong> cadastra e edita.
+        <strong>Administrador:</strong> possui acesso completo.
+      </div>
+      <div class="form-actions">
+        <button class="button secondary" data-close-modal="userModal" type="button">Cancelar</button>
+        <button class="button primary" type="submit">Criar usuário</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal compact">
+      <div class="warning-icon">!</div>
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage"></p>
+      <div class="form-actions centered">
+        <button class="button secondary" id="cancelConfirm" type="button">Cancelar</button>
+        <button class="button danger" id="acceptConfirm" type="button">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-overlay hidden" id="loadingOverlay">
+    <img class="loader-mark" src="assets/logo-mark.svg" alt="">
+    <strong id="loadingText">Processando...</strong>
+  </div>
+  <!-- =========================================================
+     VISUALIZADOR DE PDF
+========================================================= -->
+
+  <div id="pdfModal" class="pdf-modal">
+
+    <div class="pdf-modal-content">
+
+      <div class="pdf-modal-header">
+
+        <div>
+          <h2><img class="pdf-mark" src="assets/logo-mark.svg" alt=""> Visualização do documento</h2>
+          <span>Documento fiscal anexado</span>
+        </div>
+
+        <button type="button" class="pdf-close" onclick="fecharVisualizadorPDF()" title="Fechar">
+          ✕
+        </button>
+
+      </div>
+
+
+      <div class="pdf-viewer-container">
+
+        <iframe id="pdfViewer" title="Visualização do PDF"></iframe>
+
+      </div>
+
+
+      <div class="pdf-modal-footer">
+
+        <button type="button" class="btn-secondary" onclick="fecharVisualizadorPDF()">
+          Fechar
+        </button>
+
+        <a id="downloadPdfButton" class="btn-primary" href="#" target="_blank" rel="noopener noreferrer" download>
+          ⬇️ Baixar PDF
+        </a>
+
+      </div>
+
+    </div>
+
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
