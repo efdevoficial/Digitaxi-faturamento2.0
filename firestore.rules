@@ -24,7 +24,6 @@ service cloud.firestore {
 
     match /usuarios/{userId} {
       allow read: if activeUser();
-<<<<<<< HEAD
       allow create: if roleIs('admin') || (
         signedIn()
         && request.auth.uid == userId
@@ -34,11 +33,6 @@ service cloud.firestore {
           (request.auth.token.email == 'financeiro@digitaxi.com.br'
             && request.resource.data.role == 'admin')
         )
-=======
-      allow create: if signedIn() && (
-        request.auth.uid == userId ||
-        roleIs('admin')
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
       );
       allow update, delete: if roleIs('admin');
     }

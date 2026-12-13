@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 const GOOGLE_DRIVE_API_URL = "https://script.google.com/macros/s/AKfycbwMAAhs1nHyD4ERxRUAwjetmu5dCJrMgQ3ex0R3gSWA1zl9GYJ2x3LvUOeUDJ7Rr8aNMA/exec";
-=======
-const GOOGLE_DRIVE_API_URL = "https://script.google.com/macros/s/AKfycby9qndITMXtzo2aJGi4guN57WE4riXwwNm2xpZ1-9kpJlUIoY-oiY20qyYXZ_zwMkgpBg/exec";
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import {
@@ -77,14 +73,10 @@ function initialize() {
       elements.authScreen.classList.add("hidden");
       elements.application.classList.remove("hidden");
       startRealtimeListeners();
-<<<<<<< HEAD
       if (!sessionStorage.getItem("digitaxi-login-logged")) {
         sessionStorage.setItem("digitaxi-login-logged", "1");
         await createLog("LOGIN", "Usuário entrou no sistema", user.uid, user.email);
       }
-=======
-      await createLog("LOGIN", "Usuário entrou no sistema", user.uid, user.email);
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
     } catch (error) {
       console.error(error);
       showToast("Não foi possível carregar o perfil do usuário.");
@@ -100,22 +92,14 @@ function initialize() {
 
 function bindStaticEvents() {
   elements.loginForm.addEventListener("submit", login);
-<<<<<<< HEAD
   elements.logoutButton.addEventListener("click", () => { sessionStorage.removeItem("digitaxi-login-logged"); signOut(auth); });
-=======
-  elements.logoutButton.addEventListener("click", () => signOut(auth));
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   elements.showPassword.addEventListener("click", togglePassword);
   elements.menuButton.addEventListener("click", () => elements.sidebar.classList.toggle("open"));
   elements.themeButton.addEventListener("click", toggleTheme);
   elements.notificationButton.addEventListener("click", requestNotifications);
 
   document.querySelectorAll(".nav-button").forEach((button) => {
-<<<<<<< HEAD
     button.addEventListener("click", () => { if (button.dataset.page === "novo-documento") resetDocumentForm(); openPage(button.dataset.page); });
-=======
-    button.addEventListener("click", () => openPage(button.dataset.page));
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   });
   document.querySelectorAll("[data-go]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -152,14 +136,7 @@ function bindStaticEvents() {
   addEvent("companyForm", "submit", saveCompany);
 
   addEvent("refreshReport", "click", renderReport);
-<<<<<<< HEAD
   addEvent("exportExcel", "click", exportarExcel);
-=======
-  const exportExcelButton = $("exportExcel") || $("exportCsv");
-  addEvent(exportExcelButton, "click", exportarExcel);
-  addEvent("exportOds", "click", exportarOds);
-  addEvent("exportPdf", "click", exportarPdf);
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   addEvent("printReport", "click", () => { renderReport(); window.print(); });
   ["reportStartDate", "reportEndDate", "reportCompany", "reportType", "reportStatus"]
     .forEach((id) => addEvent(id, "change", renderReport));
@@ -170,11 +147,7 @@ function bindStaticEvents() {
   addEvent("newUserButton", "click", () => openModal("userModal"));
   addEvent("userForm", "submit", createUserAccount);
 
-<<<<<<< HEAD
   addEvent("cancelConfirm", "click", () => closeConfirm(true));
-=======
-  addEvent("cancelConfirm", "click", closeConfirm);
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   addEvent("acceptConfirm", "click", async () => {
     if (typeof state.confirmAction === "function") await state.confirmAction();
     closeConfirm();
@@ -303,17 +276,10 @@ function renderDashboard() {
   const pending = active.filter((item) => item.status === "Pendente");
   const overdue = active.filter((item) => item.status === "Vencido");
 
-<<<<<<< HEAD
   countUp("metricTotal", sum(active));
   countUp("metricPaid", sum(paid));
   countUp("metricPending", sum(pending));
   countUp("metricOverdue", sum(overdue));
-=======
-  $("metricTotal").textContent = money(sum(active));
-  $("metricPaid").textContent = money(sum(paid));
-  $("metricPending").textContent = money(sum(pending));
-  $("metricOverdue").textContent = money(sum(overdue));
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   $("metricTotalCount").textContent = `${active.length} documentos ativos`;
   $("metricPaidCount").textContent = `${paid.length} documentos`;
   $("metricPendingCount").textContent = `${pending.length} documentos`;
@@ -334,11 +300,7 @@ function renderDashboard() {
 
   const upcoming = state.documents
     .filter((item) => item.status === "Pendente" && daysUntil(item.dueDate) >= 0 && daysUntil(item.dueDate) <= 7)
-<<<<<<< HEAD
     .sort((a, b) => (a.dueDate || "").localeCompare(b.dueDate || ""))
-=======
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
     .slice(0, 6);
 
   $("upcomingList").innerHTML = upcoming.length
@@ -358,7 +320,6 @@ function renderDashboard() {
   drawChart(sum(paid), sum(pending), sum(overdue));
 }
 
-<<<<<<< HEAD
 function countUp(id, target) {
   const el = $(id);
   const from = Number(el.dataset.v ?? 0);
@@ -386,50 +347,6 @@ function drawChart(paid, pending, overdue) {
     <div class="legend">${rows.map(([label, value, color]) => `
       <div class="legend-row"><i class="dot ${color}"></i><span>${label}</span><strong>${money(value)}</strong><small>${pct(value).toFixed(0)}%</small></div>`).join("")}
     </div>`;
-=======
-function drawChart(paid, pending, overdue) {
-  const canvas = $("financialChart");
-  const context = canvas.getContext("2d");
-  const ratio = window.devicePixelRatio || 1;
-  const width = Math.max(canvas.clientWidth, 400);
-  const height = 280;
-  canvas.width = width * ratio;
-  canvas.height = height * ratio;
-  context.scale(ratio, ratio);
-  context.clearRect(0, 0, width, height);
-
-  const values = [paid, pending, overdue];
-  const labels = ["Pago", "Pendente", "Vencido"];
-  const colors = ["#16885a", "#f4c400", "#d63c4b"];
-  const max = Math.max(...values, 1);
-  const chartHeight = 190;
-  const bottom = 225;
-  const barWidth = Math.min(90, width / 7);
-  const gap = (width - barWidth * 3) / 4;
-
-  context.font = "11px Inter";
-  context.textAlign = "center";
-
-  values.forEach((value, index) => {
-    const x = gap + index * (barWidth + gap);
-    const barHeight = Math.max(4, (value / max) * chartHeight);
-    context.fillStyle = colors[index];
-    roundRect(context, x, bottom - barHeight, barWidth, barHeight, 9);
-    context.fill();
-    context.fillStyle = getComputedStyle(document.body).getPropertyValue("--text").trim();
-    context.fillText(labels[index], x + barWidth / 2, bottom + 24);
-    context.fillStyle = getComputedStyle(document.body).getPropertyValue("--muted").trim();
-    context.fillText(moneyCompact(value), x + barWidth / 2, Math.max(18, bottom - barHeight - 9));
-  });
-}
-
-function roundRect(ctx, x, y, w, h, r) {
-  const radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y); ctx.arcTo(x + w, y, x + w, y + h, radius);
-  ctx.arcTo(x + w, y + h, x, y + h, radius); ctx.arcTo(x, y + h, x, y, radius);
-  ctx.arcTo(x, y, x + w, y, radius); ctx.closePath();
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
 }
 
 function renderDocuments() {
@@ -456,11 +373,7 @@ function renderDocuments() {
         <td>${money(item.value)}</td>
         <td>${dateBr(item.dueDate)}</td>
         <td>${statusBadge(item.status)}</td>
-<<<<<<< HEAD
         <td>${item.attachmentUrl ? `<button type="button" class="mini-button" data-pdf="${safe(safeUrl(item.attachmentUrl))}">📄 Ver PDF</button>` : "-"}</td>
-=======
-        <td>${item.attachmentUrl ? `<a class="attachment-link" href="${safeUrl(item.attachmentUrl)}" target="_blank" rel="noopener">Abrir</a>` : "-"}</td>
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
         <td>
           <div class="table-actions">
             ${canWrite() && !["Pago", "Cancelado"].includes(item.status) ? `<button class="mini-button" onclick="window.markPaid('${item.id}')">Pago</button>` : ""}
@@ -480,7 +393,6 @@ async function saveDocument(event) {
   const selectedCompany = state.companies.find((item) => item.id === $("companyId").value);
   const fileInput = $("documentFile");
   const file = fileInput?.files?.[0] || null;
-<<<<<<< HEAD
   const value = parseMoney($("documentValue").value);
   const issueIso = brParaIso($("issueDate").value);
   const dueIso = brParaIso($("dueDate").value);
@@ -497,17 +409,6 @@ async function saveDocument(event) {
   if (state.documents.some((d) => d.id !== id && d.companyId === selectedCompany.id && d.type === docType && String(d.number).trim() === number)) {
     return showToast(`Já existe ${typeLabel(docType)} nº ${number} para esta empresa.`);
   }
-=======
-  const value = Number(
-    $("documentValue").value
-      .replace(/[^\d,]/g, "")
-      .replace(".", "")
-      .replace(",", ".")
-  );
-
-  if (!selectedCompany) return showToast("Selecione uma empresa válida.");
-  if (!Number.isFinite(value) || value <= 0) return showToast("Informe um valor válido.");
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   if (file && file.size > 10 * 1024 * 1024) return showToast("O anexo deve ter no máximo 10 MB.");
   if (file && !["application/pdf", "text/xml", "application/xml"].includes(file.type) && !/\.(pdf|xml)$/i.test(file.name)) {
     return showToast("Envie somente arquivo PDF ou XML.");
@@ -526,15 +427,9 @@ async function saveDocument(event) {
       const arquivoDrive = await uploadPDFParaDrive(
         file,
         selectedCompany.tradeName || selectedCompany.name,
-<<<<<<< HEAD
         number,
         docType,
         issueIso
-=======
-        $("documentNumber").value.trim(),
-        $("documentType").value,
-        $("issueDate").value
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
       );
 
 
@@ -548,7 +443,6 @@ async function saveDocument(event) {
     const data = {
       companyId: selectedCompany.id,
       companyName: selectedCompany.tradeName || selectedCompany.name,
-<<<<<<< HEAD
       number,
       type: docType,
       period: $("documentPeriod").value.trim(),
@@ -559,18 +453,6 @@ async function saveDocument(event) {
       status: effectiveStatus(manualStatus, dueIso),
       paymentDate: manualStatus === "Pago"
         ? (payIso || todayInput())
-=======
-      number: $("documentNumber").value.trim(),
-      type: $("documentType").value,
-      period: $("documentPeriod").value.trim(),
-      value,
-      issueDate: dataParaFirebase($("issueDate").value),
-      dueDate: dataParaFirebase($("dueDate").value),
-      manualStatus,
-      status: effectiveStatus(manualStatus, $("dueDate").value),
-      paymentDate: manualStatus === "Pago"
-        ? dataParaFirebase($("paymentDate").value || hojeBr())
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
         : "",
       paymentMethod: manualStatus === "Pago" ? $("paymentMethod").value : "",
       notes: $("documentNotes").value.trim(),
@@ -628,30 +510,19 @@ function editDocument(id) {
   $("documentType").value = item.type || "";
   $("documentNumber").value = item.number || "";
   $("documentPeriod").value = item.period || "";
-<<<<<<< HEAD
   $("documentValue").value = moneyInput(parseMoney(item.value));
   $("issueDate").value = isoParaBr(item.issueDate);
   $("dueDate").value = isoParaBr(item.dueDate);
   $("documentStatus").value = item.manualStatus || (item.status === "Vencido" ? "Pendente" : item.status) || "Pendente";
   $("paymentDate").value = isoParaBr(item.paymentDate);
-=======
-  $("documentValue").value = item.value ?? "";
-  $("issueDate").value = item.issueDate || "";
-  $("dueDate").value = item.dueDate || "";
-  $("documentStatus").value = item.manualStatus || (item.status === "Vencido" ? "Pendente" : item.status) || "Pendente";
-  $("paymentDate").value = item.paymentDate || "";
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   $("paymentMethod").value = item.paymentMethod || "";
   $("documentNotes").value = item.notes || "";
   $("currentAttachmentPath").value = item.attachmentPath || "";
   $("currentAttachmentUrl").value = item.attachmentUrl || "";
   $("documentFormTitle").textContent = `Editar documento nº ${item.number}`;
-<<<<<<< HEAD
   $("fileStatus").textContent = item.attachmentUrl ? "Já existe um PDF anexado. Selecione outro apenas se quiser substituir." : "Selecione o PDF da Nota Fiscal ou CT-e.";
   $("filePreview").innerHTML = item.attachmentUrl ? `<div class="selected-file"><span>📎</span><div><strong>${safe(item.attachmentName || "PDF anexado")}</strong><small>Anexo atual mantido se nenhum arquivo novo for enviado</small></div></div>` : "";
   togglePaymentFields();
-=======
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   openPage("novo-documento");
 }
 
@@ -686,11 +557,7 @@ function deleteDocument(id) {
 
   showConfirm(
     "Excluir documento?",
-<<<<<<< HEAD
     `Esta ação removerá definitivamente o registro do documento nº ${item.number}. O PDF continuará guardado no Google Drive.`,
-=======
-    `Esta ação removerá definitivamente o documento nº ${item.number} e seu anexo.`,
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
     async () => {
       setLoading(true, "Excluindo documento...");
       try {
@@ -710,37 +577,25 @@ function resetDocumentForm() {
   $("currentAttachmentPath").value = "";
   $("currentAttachmentUrl").value = "";
   $("documentStatus").value = "Pendente";
-<<<<<<< HEAD
   $("issueDate").value = hojeBr();
   $("documentFormTitle").textContent = "Novo documento";
   $("fileStatus").textContent = "Selecione o PDF da Nota Fiscal ou CT-e.";
   $("filePreview").innerHTML = "";
   togglePaymentFields();
-=======
-  $("issueDate").value = todayInput();
-  $("documentFormTitle").textContent = "Novo documento";
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
 }
 
 function syncPaymentDate() {
   const status = $("documentStatus").value;
-<<<<<<< HEAD
   if (status === "Pago" && !$("paymentDate").value) $("paymentDate").value = hojeBr();
-=======
-  if (status === "Pago" && !$("paymentDate").value) $("paymentDate").value = todayInput();
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   if (status !== "Pago") {
     $("paymentDate").value = "";
     $("paymentMethod").value = "";
   }
-<<<<<<< HEAD
   togglePaymentFields();
 }
 function togglePaymentFields() {
   const paid = $("documentStatus").value === "Pago";
   document.querySelectorAll(".pay-field").forEach((el) => el.classList.toggle("hidden", !paid));
-=======
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
 }
 
 function clearDocumentFilters() {
@@ -878,11 +733,7 @@ function renderDeadlines() {
   $("deadlineMonthCount").textContent = month.length;
 
   $("deadlinesTable").innerHTML = open.length
-<<<<<<< HEAD
     ? [...open].sort((a, b) => (a.dueDate || "").localeCompare(b.dueDate || "")).map((item) => `
-=======
-    ? [...open].sort((a, b) => a.dueDate.localeCompare(b.dueDate)).map((item) => `
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
       <tr>
         <td><strong>${safe(item.number)}</strong></td>
         <td>${safe(item.companyName)}</td>
@@ -947,29 +798,14 @@ function exportarExcel() {
   const docs = getReportDocuments();
   if (!docs.length) { showToast("Nenhum documento corresponde aos filtros."); return; }
   const wb = XLSX.utils.book_new();
-<<<<<<< HEAD
   const rows = docs.map(d => ({ "Número": d.number, "Empresa": d.companyName, "Período": d.period, "Tipo": typeLabel(d.type), "Valor": parseMoney(d.value), "Emissão": dateBr(d.issueDate), "Vencimento": dateBr(d.dueDate), "Situação": d.status, "Pagamento": d.paymentDate ? dateBr(d.paymentDate) : "", "Forma": d.paymentMethod || "", "Observações": d.notes || "" }));
   const ws = XLSX.utils.json_to_sheet(rows);
   ws["!cols"] = [10, 28, 22, 12, 14, 12, 12, 12, 12, 14, 40].map((wch) => ({ wch }));
   rows.forEach((_, i) => { const c = ws[`E${i + 2}`]; if (c) c.z = '"R$" #,##0.00'; });
-=======
-  const rows = docs.map(d => ({ "Número": d.number, "Empresa": d.companyName, "Período": d.period, "Tipo": typeLabel(d.type), "Valor": d.value, "Emissão": dateBr(d.issueDate), "Vencimento": dateBr(d.dueDate), "Situação": d.status, "Pagamento": d.paymentDate ? dateBr(d.paymentDate) : "", "Forma": d.paymentMethod || "", "Observações": d.notes || "" }));
-  const ws = XLSX.utils.json_to_sheet(rows);
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   XLSX.utils.book_append_sheet(wb, ws, "Relatório");
   XLSX.writeFile(wb, `Relatorio_DIGITAXI_${todayInput()}.xlsx`);
   createLog("EXPORTAR", "Relatório Excel", "", "");
 }
-<<<<<<< HEAD
-=======
-function exportarOds() {
-  const docs = getReportDocuments(); if (!docs.length) { showToast("Nenhum documento corresponde aos filtros."); return; }
-  const wb = XLSX.utils.book_new(); const ws = XLSX.utils.json_to_sheet(docs.map(d => ({ "Número": d.number, "Empresa": d.companyName, "Valor": d.value })));
-  XLSX.utils.book_append_sheet(wb, ws, "Relatório");
-  XLSX.writeFile(wb, `Relatorio_DIGITAXI_${todayInput()}.ods`, { bookType: "ods" });
-}
-function exportarPdf() { renderReport(); setTimeout(() => window.print(), 200); }
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
 function renderHistory() {
   const term = $("historySearch").value.trim().toLowerCase();
   const action = $("historyActionFilter").value;
@@ -1017,11 +853,7 @@ function renderUsers() {
         <td>
           <div class="table-actions">
             ${item.id !== state.user.uid ? `
-<<<<<<< HEAD
               <select class="role-select" onchange="window.changeUserRole('${item.id}', this.value)">${["consulta", "financeiro", "admin"].map((r) => `<option value="${r}" ${item.role === r ? "selected" : ""}>${roleLabel(r)}</option>`).join("")}</select>
-=======
-              <button class="mini-button" onclick="window.changeUserRole('${item.id}')">Perfil</button>
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
               <button class="mini-button" onclick="window.toggleUser('${item.id}')">${item.active === false ? "Ativar" : "Desativar"}</button>
             ` : "<small>Usuário atual</small>"}
           </div>
@@ -1062,20 +894,10 @@ async function createUserAccount(event) {
   } finally { setLoading(false); }
 }
 
-<<<<<<< HEAD
 function changeUserRole(id, nextRole) {
   if (!isAdmin()) return;
   const item = state.users.find((user) => user.id === id);
   if (!item || item.role === nextRole) return;
-=======
-function changeUserRole(id) {
-  if (!isAdmin()) return;
-  const item = state.users.find((user) => user.id === id);
-  if (!item) return;
-
-  const roles = ["consulta", "financeiro", "admin"];
-  const nextRole = roles[(roles.indexOf(item.role) + 1) % roles.length];
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   showConfirm(
     "Alterar perfil?",
     `${item.name} passará de ${roleLabel(item.role)} para ${roleLabel(nextRole)}.`,
@@ -1085,12 +907,8 @@ function changeUserRole(id) {
       });
       await createLog("EDITAR", `Perfil de ${item.email} alterado para ${roleLabel(nextRole)}`, id, item.email);
       showToast("Perfil atualizado.");
-<<<<<<< HEAD
     },
     renderUsers
-=======
-    }
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   );
 }
 
@@ -1169,7 +987,6 @@ function openPage(pageId) {
 }
 
 function openModal(id) { $(id).classList.add("active"); }
-<<<<<<< HEAD
 function closeModal(id) {
   const el = $(id);
   if (!el.classList.contains("active")) return;
@@ -1179,23 +996,14 @@ function closeModal(id) {
 
 function showConfirm(title, message, action, onCancel = null) {
   state.cancelAction = onCancel;
-=======
-function closeModal(id) { $(id).classList.remove("active"); }
-
-function showConfirm(title, message, action) {
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   elements.confirmTitle.textContent = title;
   elements.confirmMessage.textContent = message;
   state.confirmAction = action;
   openModal("confirmModal");
 }
-<<<<<<< HEAD
 function closeConfirm(cancelled = false) {
   if (cancelled === true && typeof state.cancelAction === "function") state.cancelAction();
   state.cancelAction = null;
-=======
-function closeConfirm() {
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   state.confirmAction = null;
   closeModal("confirmModal");
 }
@@ -1241,43 +1049,25 @@ function actionLabel(action) {
   return ({ CRIAR: "Criação", EDITAR: "Edição", PAGAR: "Pagamento", EXCLUIR: "Exclusão", LOGIN: "Acesso", EXPORTAR: "Exportação" })[action] || action;
 }
 function statusBadge(status) { return `<span class="status ${safe(status)}">${safe(status)}</span>`; }
-<<<<<<< HEAD
 function sum(items) { return items.reduce((total, item) => total + Math.round(parseMoney(item.value) * 100), 0) / 100; }
 function money(value) { return parseMoney(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
-=======
-function sum(items) { return items.reduce((total, item) => total + Number(item.value || 0), 0); }
-function money(value) { return Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
 function moneyCompact(value) {
   return Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 });
 }
 function parseDate(value) {
-<<<<<<< HEAD
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ""));
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
-=======
-  if (!value) return null;
-  const [year, month, day] = value.split("-").map(Number);
-  return new Date(year, month - 1, day);
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
 }
 function dateBr(value) { const date = parseDate(value); return date ? date.toLocaleDateString("pt-BR") : "-"; }
 function daysUntil(value) {
   const due = parseDate(value);
-<<<<<<< HEAD
   if (!due) return Infinity;
-=======
-  if (!due) return 0;
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.round((due - today) / 86400000);
 }
 function deadlineText(days) {
-<<<<<<< HEAD
   if (!Number.isFinite(days)) return "Sem vencimento";
-=======
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   if (days < 0) return `Vencido há ${Math.abs(days)} dia(s)`;
   if (days === 0) return "Vence hoje";
   if (days === 1) return "Vence amanhã";
@@ -1350,7 +1140,6 @@ function configurarCampoData(id) {
   });
 }
 
-<<<<<<< HEAD
 function parseMoney(v) {
   if (typeof v === "number") return Number.isFinite(v) ? v : 0;
   if (v == null || v === "") return 0;
@@ -1373,8 +1162,6 @@ function brParaIso(v) {
   return `${m[3]}-${m[2]}-${m[1]}`;
 }
 
-=======
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
 function dataParaFirebase(valor) {
   if (!valor) return "";
 
@@ -1515,13 +1302,10 @@ function visualizarPDF(url) {
 // FECHAR VISUALIZADOR
 // ============================================================
 
-<<<<<<< HEAD
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-pdf]");
   if (b) visualizarPDF(b.dataset.pdf);
 });
-=======
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
 function fecharVisualizadorPDF() {
 
   const modal = document.getElementById("pdfModal");
@@ -1566,10 +1350,7 @@ document.addEventListener("keydown", function (event) {
 
   if (event.key === "Escape") {
     fecharVisualizadorPDF();
-<<<<<<< HEAD
     document.querySelectorAll(".modal-overlay.active:not(#confirmModal)").forEach((m) => m.classList.remove("active"));
-=======
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
   }
 
 });
@@ -1601,17 +1382,6 @@ async function uploadPDFParaDrive(
   dataEmissao
 ) {
 
-<<<<<<< HEAD
-=======
-  const GOOGLE_DRIVE_API_URL =
-    "https://script.google.com/macros/s/AKfycbwMAAhs1nHyD4ERxRUAwjetmu5dCJrMgQ3ex0R3gSWA1zl9GYJ2x3LvUOeUDJ7Rr8aNMA/exec";
-
-  if (!GOOGLE_DRIVE_API_URL) {
-    throw new Error(
-      "A URL do Google Drive não foi configurada."
-    );
-  }
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
 
   const base64 = await new Promise((resolve, reject) => {
 
@@ -1720,40 +1490,6 @@ function addEvent(id, event, callback) {
   element.addEventListener(event, callback);
 }
 
-<<<<<<< HEAD
-=======
-document.getElementById("exportExcel").addEventListener("click", () => {
-
-    const tabela = document.querySelector("#reportTable");
-
-    if (!tabela) {
-        alert("Tabela de relatório não encontrada.");
-        return;
-    }
-
-    if (typeof XLSX === "undefined") {
-        alert("A biblioteca Excel não foi carregada.");
-        return;
-    }
-
-    const workbook = XLSX.utils.book_new();
-
-    const worksheet = XLSX.utils.table_to_sheet(tabela.closest("table"));
-
-    XLSX.utils.book_append_sheet(
-        workbook,
-        worksheet,
-        "Relatório Fiscal"
-    );
-
-    XLSX.writeFile(
-        workbook,
-        "Relatorio_Fiscal_DIGITAXI.xlsx"
-    );
-
-});
-
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
 const enterSystemButton = document.getElementById("enterSystemButton");
 const presentationScreen = document.getElementById("presentationScreen");
 
@@ -1770,11 +1506,8 @@ if (enterSystemButton) {
     });
 
 }
-<<<<<<< HEAD
 window.visualizarPDF = visualizarPDF;
 window.fecharVisualizadorPDF = fecharVisualizadorPDF;
-=======
->>>>>>> 655ab54a0cdf6141935b43cdd87084f9eb0bcb37
 window.editDocument = editDocument;
 window.markPaid = markPaid;
 window.deleteDocument = deleteDocument;
